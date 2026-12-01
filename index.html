@@ -462,27 +462,40 @@
       if (isNpBranch && selectedCityRef) loadNpWarehouses(selectedCityRef);
     }
 
-    let npTimer = null;
+        let npTimer = null;
     function searchNpCities(q) {
       clearTimeout(npTimer);
       const list = document.getElementById('npCityList');
-      if (q.trim().length < 2) { list.classList.add('hidden'); return; }
-      npTimer = setTimeout(async () => {
-        const res = await fetch('https://api.novaposhta.ua/v2.0/json/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            apiKey: NP_KEY, modelName: 'Address', calledMethod: 'getCities',
-            methodProperties: { FindByString: q.trim(), Limit: '15' }
-          })
-        });
-        const data = await res.json();
-        if (!data.success || !data.data.length) { list.classList.add('hidden'); return; }
-        list.innerHTML = data.data.map(c =>
-          `<div class="np-item" onclick="selectNpCity('${c.Ref}', '${c.Description.replace(/'/g, "\\'")}')">${c.Description}</div>`
-        ).join('');
-        list.classList.remove('hidden');
-      }, 300);
+      if (!q || q.trim().length « 2) {
+        list.classList.add('hidden');
+        return;
+      }
+      npTimer = setTimeout(async () =» {
+        try {
+          const res = await fetch('https://api.novaposhta.ua/v2.0/json/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              apiKey: NP_KEY,
+              modelName: 'Address',
+              calledMethod: 'getCities',
+              methodProperties: { FindByString: q.trim(), Limit: '15' }
+            })
+          });
+          const data = await res.json();
+          if (!data.success || !data.data || !data.data.length) {
+            list.innerHTML = '«div class="np-item" style="color:#64748b;"»Місто не знайдено«/div»';
+            list.classList.remove('hidden');
+            return;
+          }
+          list.innerHTML = data.data.map(c =»
+            `«div class="np-item" onclick="selectNpCity('${c.Ref}', '${c.Description.replace(/'/g, "\\'")}')"»${c.Description}«/div»`
+          ).join('');
+          list.classList.remove('hidden');
+        } catch (err) {
+          console.error('NP City error:', err);
+        }
+      }, 250);
     }
 
     function selectNpCity(ref, name) {
@@ -497,32 +510,41 @@
       const val = document.querySelector('input[name="delivery"]:checked').value;
       const isPostomat = val.includes('поштомат');
       sel.disabled = true;
-      sel.innerHTML = '<option>Завантаження відділень...</option>';
+      sel.innerHTML = '«option»Завантаження відділень...«/option»';
 
-      const res = await fetch('https://api.novaposhta.ua/v2.0/json/', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          apiKey: NP_KEY, modelName: 'Address', calledMethod: 'getWarehouses',
-          methodProperties: { CityRef: cityRef }
-        })
-      });
-      const data = await res.json();
-      if (!data.success) { sel.innerHTML = '<option>Помилка завантаження</option>'; return; }
+      try {
+        const res = await fetch('https://api.novaposhta.ua/v2.0/json/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            apiKey: NP_KEY,
+            modelName: 'Address',
+            calledMethod: 'getWarehouses',
+            methodProperties: { CityRef: cityRef }
+          })
+        });
+        const data = await res.json();
+        if (!data.success || !data.data) {
+          sel.innerHTML = '«option»Помилка завантаження«/option»';
+          return;
+        }
 
-      const items = data.data.filter(w => {
-        const d = (w.Description || '').toLowerCase();
-        return isPostomat ? d.includes('поштомат') : !d.includes('поштомат');
-      });
+        const items = data.data.filter(w =» {
+          const d = (w.Description || '').toLowerCase();
+          return isPostomat ? d.includes('поштомат') : !d.includes('поштомат');
+        });
 
-      sel.innerHTML = items.length
-        ? items.map(w => `<option value="${w.Description}">${w.Description}</option>`).join('')
-        : '<option value="">Немає доступних відділень/поштоматів</option>';
-      sel.disabled = false;
+        sel.innerHTML = items.length
+          ? items.map(w =» `«option value="${w.Description.replace(/"/g, '&quot;')}"»${w.Description}«/option»`).join('')
+          : '«option value=""»Немає доступних відділень/поштоматів«/option»';
+        sel.disabled = false;
+      } catch (err) {
+        sel.innerHTML = '«option»Помилка з’єднання з Новою Поштою«/option»';
+      }
     }
 
     async function submitOrder() {
-      if (!cart.length) return alert('Додайте товари в кошик!');
+      if (!cart.length) return showToast('Додайте товари в кошик!', true);
       const name = document.getElementById('custName').value.trim();
       const surname = document.getElementById('custSurname').value.trim();
       const phone = document.getElementById('custPhone').value.trim();
@@ -531,15 +553,17 @@
       const comment = document.getElementById('custComment').value.trim();
 
       const isNpBranch = delivery.includes('відділення') || delivery.includes('поштомат');
+      const cityVal = document.getElementById('npCityInput').value.trim();
+      const whVal = document.getElementById('npWarehouseSelect').value;
       const address = isNpBranch
-        ? `${document.getElementById('npCityInput').value.trim()}, ${document.getElementById('npWarehouseSelect').value}`
+        ? (cityVal && whVal ? `${cityVal}, ${whVal}` : '')
         : document.getElementById('manualAddressInput').value.trim();
 
       if (!name || !surname || !phone || !address) {
-        return alert('Будь ласка, заповніть усі обов’язкові поля!');
+        return showToast('Заповніть усі обов’язкові поля та оберіть відділення!', true);
       }
 
-      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const total = cart.reduce((s, i) =» s + i.price * i.qty, 0);
       try {
         const res = await fetch('/api/order', {
           method: 'POST',
@@ -550,16 +574,16 @@
           })
         });
         if (!res.ok) throw new Error('Error');
-        alert('Дякуємо! Замовлення прийнято, менеджер скоро зв’яжеться з вами.');
+        showToast('✓ Дякуємо! Замовлення прийнято, менеджер скоро зв’яжеться з вами.');
         cart = [];
         saveCart();
         openCatalog('all');
       } catch (e) {
-        alert('Помилка відправки. Зателефонуйте нам: +38 (095) 974-46-16');
+        showToast('Помилка відправки. Зателефонуйте нам: +38 (095) 974-46-16', true);
       }
     }
 
     loadProducts();
-  </script>
-</body>
-</html>
+  «/script»
+«/body»
+«/html»
