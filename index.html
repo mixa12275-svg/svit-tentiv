@@ -472,7 +472,7 @@
       }
       npTimer = setTimeout(async () => {
         try {
-          const res = await fetch('https://api.novaposhta.ua/v2.0/json/', {
+          const res = await fetch('/api/np', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -513,7 +513,7 @@
       sel.innerHTML = '<option>Завантаження відділень...</option>';
 
       try {
-        const res = await fetch('https://api.novaposhta.ua/v2.0/json/', {
+        const res = await fetch('/api/np', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
