@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Світ Тентів — Тенти та автоаксесуари в Україні</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f8fafc; color: #0f172a; line-height: 1.5; }
+    header {
+      background: #0f172a; color: #fff; padding: 14px 6%;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .logo { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+    .logo span { color: #f59e0b; }
+    .cart-btn {
+      background: #f59e0b; color: #0f172a; border: none; padding: 10px 18px;
+      border-radius: 10px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      color: #fff; text-align: center; padding: 55px 6% 45px;
+    }
+    .hero h1 { font-size: 36px; margin-bottom: 12px; }
+    .hero h1 span { color: #f59e0b; }
+    .hero p { color: #cbd5e1; max-width: 600px; margin: 0 auto 24px; font-size: 16px; }
+    .benefits { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; font-size: 13px; color: #fde68a; }
+    .controls {
+      max-width: 1200px; margin: 28px auto 10px; padding: 0 5%;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; }
+    .tab {
+      padding: 9px 18px; border-radius: 20px; border: 1px solid #cbd5e1;
+      background: #fff; cursor: pointer; font-weight: 600; font-size: 14px;
+    }
+    .tab.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .search {
+      padding: 10px 16px; border-radius: 10px; border: 1px solid #cbd5e1;
+      width: 260px; max-width: 100%; font-size: 14px;
+    }
+    .catalog {
+      max-width: 1200px; margin: 20px auto 60px; padding: 0 5%;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 22px;
+    }
+    .card {
+      background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid #e2e8f0;
+      display: flex; flex-direction: column; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+    .card-img { width: 100%; height: 220px; object-fit: cover; background: #e2e8f0; cursor: pointer; }
+    .card-body { padding: 18px; display: flex; flex-direction: column; flex: 1; }
+    .cat-badge {
+      align-self: flex-start; font-size: 11px; font-weight: 700; text-transform: uppercase;
+      background: #fef3c7; color: #b45309; padding: 3px 9px; border-radius: 6px; margin-bottom: 8px;
+    }
+    .card-title { font-size: 17px; font-weight: 700; margin-bottom: 8px; cursor: pointer; }
+    .card-desc { font-size: 13px; color: #64748b; margin-bottom: 14px; flex: 1; }
+    .card-price { font-size: 21px; font-weight: 800; color: #0f172a; margin-bottom: 14px; }
+    .card-actions { display: flex; flex-direction: column; gap: 8px; }
+    .btn-buy {
+      background: #f59e0b; color: #0f172a; border: none; padding: 11px;
+      border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 14px;
+    }
+        .btn-prom {
+      background: #f3e8ff; color: #6b21a8; text-align: center; text-decoration: none;
+      padding: 9px; border-radius: 8px; font-weight: 600; font-size: 13px; border: 1px solid #d8b4fe;
+    }
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.7);
+      z-index: 100; justify-content: center; align-items: center; padding: 16px;
+    }
+    .modal {
+      background: #fff; border-radius: 16px; max-width: 560px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 24px; position: relative;
+    }
+    .close {
+      position: absolute; top: 14px; right: 16px; font-size: 24px;
+      background: none; border: none; cursor: pointer; color: #64748b;
+    }
+    .gallery-main { width: 100%; height: 280px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
+    .thumbs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 14px; }
+    .thumbs img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 2px solid transparent; }
+    .thumbs img.active { border-color: #f59e0b; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e2e8f0; gap: 10px; }
+    .qty-btns button { width: 26px; height: 26px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 6px; cursor: pointer; }
+    input, select { width: 100%; padding: 11px; margin-top: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+    footer { background: #0f172a; color: #94a3b8; text-align: center; padding: 24px; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">Світ <span>Тентів</span></div>
+    <button class="cart-btn" onclick="openCart()">🛒 Кошик (<span id="cartCount">0</span>)</button>
+  </header>
+
+  <section class="hero">
+    <h1>Надійні <span>тенти</span> та автосувеніри</h1>
+    <p>Захисні тенти для авто, причепів та альтанок, а також фірмові собачки на панель авто. Відправка по всій Україні Новою Поштою та Укрпоштою.</p>
+    <div class="benefits">
+      <span>✅ Пряме замовлення без переплат</span>
+      <span>⭐ Перевірений продавець на Prom.ua</span>
+      <span>🚚 Швидка доставка по Україні</span>
+    </div>
+  </section>
+
+  <div class="controls">
+    <div class="tabs">
+      <button class="tab active" onclick="setCat('Всі', this)">Всі товари</button>
+      <button class="tab" onclick="setCat('тенти', this)">Тенти</button>
+      <button class="tab" onclick="setCat('собачки', this)">Собачки в авто</button>
+    </div>
+    <input type="text" class="search" id="searchInput" placeholder="Пошук товару..." oninput="render()">
+  </div>
+
+  <main class="catalog" id="catalog">Завантаження каталогу...</main>
+
+  <div class="modal-bg" id="productModal" onclick="if(event.target===this) closeModals()">
+    <div class="modal" id="productContent"></div>
+  </div>
+
+  <div class="modal-bg" id="cartModal" onclick="if(event.target===this) closeModals()">
+    <div class="modal">
+      <button class="close" onclick="closeModals()">×</button>
+      <h2 style="margin-bottom:12px;">Ваше замовлення</h2>
+      <div id="cartList"></div>
+      <div id="cartTotal" style="font-size:19px;font-weight:800;margin:14px 0;"></div>
+      <form id="checkoutForm" onsubmit="submitOrder(event)">
+        <input type="text" id="custName" placeholder="Ваше ім'я та прізвище" required>
+        <input type="tel" id="custPhone" placeholder="Телефон (наприклад: 066 123 45 67)" required>
+        <input type="text" id="custDelivery" placeholder="Місто та відділення Нової Пошти / Укрпошти" required>
+        <button type="submit" class="btn-buy" id="orderBtn" style="width:100%;margin-top:14px;padding:13px;">✅ Підтвердити замовлення (0% комісії)</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>© 2026 Світ Тентів — Інтернет-магазин тентів та автоаксесуарів</footer>
+  <script>
+    const SHEET_ID = '10DOZjsNJOFYXEJqkL0Fre9dV6Nw0l9fhGbo3b9cCsak';
+    const CSV_URL = 'https://google.com' + SHEET_ID + '/gviz/tq?tqx=out:csv';
+    const FALLBACK_IMG = 'https://unsplash.com';
+
+    let products = [];
+    let currentCat = 'Всі';
+    let cart = JSON.parse(localStorage.getItem('svit_cart') || '[]');
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === '"') {
+          if (inQuotes && text[i+1] === '"') { cell += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          row.push(cell.trim()); cell = '';
+        } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+          if (cell || row.length) { row.push(cell.trim()); rows.push(row); row = []; cell = ''; }
+        } else {
+          cell += ch;
+        }
+      }
+      if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
+      return rows;
+    }
+
+    async function loadProducts() {
+      try {
+        const res = await fetch(CSV_URL);
+        const text = await res.text();
+        const rows = parseCSV(text);
+        products = rows.slice(1).filter(r => r[2]).map((r, idx) => {
+          const imgs = (r[5] || '').split(',').map(s => s.trim()).filter(s => s.startsWith('http') && s.length > 22);
+          return {
+            id: r[0] || String(idx + 1),
+            category: (r[1] || 'Інше').trim(),
+            title: r[2],
+            price: Number(String(r[3]).replace(/\D/g, '')) || 0,
+            description: r[4] || '',
+            images: imgs.length ? imgs : [FALLBACK_IMG],
+            prom_url: (r[6] || '').trim()
+          };
+        });
+        render();
+      } catch (e) {
+        document.getElementById('catalog').innerHTML = 'Помилка завантаження каталогу.';
+      }
+    }
+
+    function setCat(cat, btn) {
+      currentCat = cat;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    function render() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const list = products.filter(p => {
+        const matchCat = currentCat === 'Всі' || p.category.toLowerCase().includes(currentCat.toLowerCase());
+        const matchQ = p.title.toLowerCase().includes(q) || p.description.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const box = document.getElementById('catalog');
+      if (!list.length) {
+        box.innerHTML = '<p>Товарів у цій категорії поки немає.</p>';
+        return;
+      }
+
+      box.innerHTML = list.map(p => `
+        <div class="card">
+          <img src="${p.images[0]}" class="card-img" onclick="openProduct('${p.id}')" onerror="this.src='${FALLBACK_IMG}'">
+          <div class="card-body">
+            <span class="cat-badge">${p.category}</span>
+            <div class="card-title" onclick="openProduct('${p.id}')">${p.title}</div>
+            <div class="card-desc">${p.description}</div>
+            <div class="card-price">${p.price} грн</div>
+            <div class="card-actions">
+              <button class="btn-buy" onclick="addToCart('${p.id}')">🛒 Додати в кошик</button>
+              ${p.prom_url ? `<a href="${p.prom_url}" target="_blank" class="btn-prom">Купити через Prom.ua (відгуки) →</a>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openProduct(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('productContent').innerHTML = `
+        <button class="close" onclick="closeModals()">×</button>
+        <img src="${p.images[0]}" id="mainPhoto" class="gallery-main" onerror="this.src='${FALLBACK_IMG}'">
+        ${p.images.length > 1 ? `<div class="thumbs">${p.images.map((src, i) => `<img src="${src}" class="${i===0?'active':''}" onclick="document.getElementById('mainPhoto').src='${src}';document.querySelectorAll('.thumbs img').forEach(el=>el.classList.remove('active'));this.classList.add('active');">`).join('')}</div>` : ''}
+        <span class="cat-badge">${p.category}</span>
+        <h2 style="margin-bottom:8px;">${p.title}</h2>
+        <p style="color:#475569;margin-bottom:14px;">${p.description}</p>
+        <div class="card-price">${p.price} грн</div>
+        <div class="card-actions">
+          <button class="btn-buy" onclick="addToCart('${p.id}');closeModals();openCart();">🛒 Замовити напряму (0% комісії)</button>
+          ${p.prom_url ? `<a href="${p.prom_url}" target="_blank" class="btn-prom">Замовити через Prom.ua (Пром-оплата та відгуки) →</a>` : ''}
+        </div>
+      `;
+      document.getElementById('productModal').style.display = 'flex';
+    }
+
+    function updateCartUI() {
+      localStorage.setItem('svit_cart', JSON.stringify(cart));
+      document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + i.qty, 0);
+    }
+
+    function addToCart(id) {
+      const found = cart.find(i => i.id === id);
+      if (found) found.qty++;
+      else cart.push({ id, qty: 1 });
+      updateCartUI();
+    }
+
+    function changeQty(id, delta) {
+      const idx = cart.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartUI();
+      openCart();
+    }
+
+    function openCart() {
+      const listEl = document.getElementById('cartList');
+      const totalEl = document.getElementById('cartTotal');
+      if (!cart.length) {
+        listEl.innerHTML = '<p style="color:#64748b;">Кошик порожній. Оберіть товари у каталозі.</p>';
+        totalEl.textContent = '';
+        document.getElementById('checkoutForm').style.display = 'none';
+      } else {
+        document.getElementById('checkoutForm').style.display = 'block';
+        let sum = 0;
+        listEl.innerHTML = cart.map(item => {
+          const p = products.find(x => x.id === item.id);
+          if (!p) return '';
+          sum += p.price * item.qty;
+          return `<div class="cart-item">
+            <div><strong>${p.title}</strong><br><small>${p.price} грн × ${item.qty} шт.</small></div>
+            <div class="qty-btns">
+              <button onclick="changeQty('${p.id}', -1)">-</button>
+              <span style="margin:0 6px;">${item.qty}</span>
+              <button onclick="changeQty('${p.id}', 1)">+</button>
+            </div>
+          </div>`;
+        }).join('');
+        totalEl.textContent = `Разом: ${sum} грн`;
+      }
+      document.getElementById('cartModal').style.display = 'flex';
+    }
+
+    function closeModals() {
+      document.getElementById('productModal').style.display = 'none';
+      document.getElementById('cartModal').style.display = 'none';
+    }
+
+    async function submitOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById('custName').value;
+      const phone = document.getElementById('custPhone').value;
+      const delivery = document.getElementById('custDelivery').value;
+      const btn = document.getElementById('orderBtn');
+
+      let total = 0;
+      const itemsText = cart.map(item => {
+        const p = products.find(x => x.id === item.id);
+        if (!p) return '';
+        total += p.price * item.qty;
+        return `• ${p.title} — ${item.qty} шт. (${p.price * item.qty} грн)`;
+      }).join('\n');
+
+      btn.textContent = 'Відправка замовлення...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/.netlify/functions/telegram', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, phone, delivery, items: itemsText, total })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          alert('✅ Дякуємо! Замовлення прийнято, менеджер скоро зв’яжеться з вами.');
+          cart = [];
+          updateCartUI();
+          e.target.reset();
+          closeModals();
+        } else {
+          alert('Помилка відправки. Спробуйте ще раз.');
+        }
+      } catch (err) {
+        alert('Помилка з’єднання.');
+      } finally {
+        btn.textContent = '✅ Підтвердити замовлення (0% комісії)';
+        btn.disabled = false;
+      }
+    }
+
+    updateCartUI();
+    loadProducts();
+  </script>
+</body>
+</html>
+
