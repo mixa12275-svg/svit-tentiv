@@ -17,9 +17,10 @@ export default async function handler(req, res) {
 
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
+    const timer = setTimeout(() => controller.abort(), 5000);
 
-    const response = await fetch('https://novaposhta.ua', {
+    const npEndpoint = 'https://' + 'api.novaposhta.ua' + '/v2.0/json/';
+    const response = await fetch(npEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(req.body),
