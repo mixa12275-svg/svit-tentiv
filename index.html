@@ -34,6 +34,15 @@
     }
     .np-item { padding: 10px 14px; cursor: pointer; font-size: 14px; border-bottom: 1px solid #f1f5f9; }
     .np-item:hover { background: #eff6ff; color: #2563eb; }
+        .toast-msg {
+      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+      background: #16a34a; color: #fff; padding: 14px 20px;
+      border-radius: 10px; font-size: 14px; font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      opacity: 0; transform: translateY(15px); pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast-msg.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
@@ -356,6 +365,21 @@
       document.getElementById('productModal').style.display = 'none';
     }
 
+         function showToast(text, isErr = false) {
+      let el = document.getElementById('siteToast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'siteToast';
+        el.className = 'toast-msg';
+        document.body.appendChild(el);
+      }
+      el.style.background = isErr ? '#dc2626' : '#16a34a';
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 3000);
+    }
+
     function addToCart(id) {
       const p = allProducts.find(x => x.id === id);
       if (!p) return;
@@ -363,8 +387,10 @@
       if (found) found.qty += 1;
       else cart.push({ id: p.id, title: p.title, price: Number(p.price), qty: 1, img: getImgs(p.images) });
       saveCart();
-      alert(`Товар "${p.title}" додано в кошик!`);
+      showToast(`✓ Додано в кошик: ${p.title}`);
     }
+
+
 
     function saveCart() {
       localStorage.setItem('svit_cart', JSON.stringify(cart));
