@@ -478,18 +478,19 @@
             body: JSON.stringify({
               apiKey: NP_KEY,
               modelName: 'Address',
-              calledMethod: 'getCities',
-              methodProperties: { FindByString: q.trim(), Limit: '15' }
+              calledMethod: 'searchSettlements',
+              methodProperties: { CityName: q.trim(), Limit: '15', Page: '1' }
             })
           });
           const data = await res.json();
-          if (!data.success || !data.data || !data.data.length) {
-            list.innerHTML = '<div class="np-item" style="color:#64748b;">Місто не знайдено</div>';
+          const addresses = data.success && data.data && data.data[0] ? data.data[0].Addresses : [];
+          if (!addresses.length) {
+            list.innerHTML = `<div class="np-item" style="color:#64748b;">${data.errors?.[0] || 'Місто не знайдено'}</div>`;
             list.classList.remove('hidden');
             return;
           }
-          list.innerHTML = data.data.map(c =>
-            `<div class="np-item" onclick="selectNpCity('${c.Ref}', '${c.Description.replace(/'/g, "\\'")}')">${c.Description}</div>`
+          list.innerHTML = addresses.map(c =>
+            `<div class="np-item" onclick="selectNpCity('${c.DeliveryCity}', '${c.Present.replace(/'/g, "\\'")}')">${c.Present}</div>`
           ).join('');
           list.classList.remove('hidden');
         } catch (err) {
