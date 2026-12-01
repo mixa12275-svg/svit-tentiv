@@ -4,16 +4,30 @@ export default async function handler(req, res) {
   }
 
   try {
-    const data = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
+    const data = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const BOT_TOKEN = '9044214242:AAGUGmSHFeHzRqxzBLhHfdmMtolTBjOQTrI';
     const CHAT_IDS = ['9124168916', '6037575568'];
 
+    const cust = data.customer || {};
+    const fullName = [cust.name || data.name, cust.surname || data.surname].filter(Boolean).join(' ') || 'Не вказано';
+    const phone = cust.phone || data.phone || 'Не вказано';
+    const delivery = data.delivery || 'Не вказано';
+    const address = data.address || 'Не вказано';
+    const payment = data.payment || 'Не вказано';
+    const comment = data.comment ? `\n💬 Коментар: ${data.comment}` : '';
+
+    const itemsText = Array.isArray(data.items)
+      ? data.items.map((i, idx) => `${idx + 1}. ${i.title} — ${i.qty} шт. × ${i.price} грн = ${i.qty * i.price} грн`).join('\n')
+      : String(data.items || 'Немає товарів');
+
     const text = `🛒 НОВЕ ЗАМОВЛЕННЯ — СВІТ ТЕНТІВ!\n\n` +
-                 `👤 Клієнт: ${data.name}\n` +
-                 `📞 Телефон: ${data.phone}\n` +
-                 `🚚 Доставка: ${data.delivery}\n\n` +
-                 `📦 Товари:\n${data.items}\n\n` +
-                 `💰 Разом до сплати: ${data.total} грн`;
+                 `👤 Клієнт: ${fullName}\n` +
+                 `📞 Телефон: ${phone}\n` +
+                 `🚚 Доставка: ${delivery}\n` +
+                 `📍 Адреса / Відділення: ${address}\n` +
+                 `💳 Оплата: ${payment}${comment}\n\n` +
+                 `📦 Товари:\n${itemsText}\n\n` +
+                 `💰 Разом до сплати: ${data.total || 0} грн`;
 
     const url = 'https://api.' + 'telegram.org/bot' + BOT_TOKEN + '/sendMessage';
 
