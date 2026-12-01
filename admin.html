@@ -6,13 +6,14 @@
   <title>Адмін-панель — Світ Тентів</title>
   <style>
     body { font-family: system-ui, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #0f172a; }
-    .wrap { max-width: 720px; margin: 0 auto; }
+    .wrap { max-width: 760px; margin: 0 auto; }
     .card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.06); margin-bottom: 20px; }
     h1, h2 { margin-top: 0; font-size: 20px; }
     label { display: block; font-weight: 600; margin: 12px 0 6px; font-size: 14px; }
     input, select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; box-sizing: border-box; }
     button { background: #2563eb; color: #fff; border: none; padding: 12px 18px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 14px; }
     button:disabled { opacity: .6; }
+    .btn-green { background: #16a34a; }
     .btn-del { background: #ef4444; padding: 6px 12px; font-size: 13px; margin: 0; }
     .btn-edit { background: #f59e0b; padding: 6px 12px; font-size: 13px; margin: 0 6px 0 0; }
     .item { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #e2e8f0; padding: 12px 0; }
@@ -31,25 +32,37 @@
   </div>
 
   <div id="adminApp" style="display:none;">
+    <div class="card" style="border: 2px dashed #16a34a;">
+      <h2>📥 Швидке завантаження товарів з Prom.ua (CSV)</h2>
+      <p style="font-size:14px;color:#475569;margin:0 0 10px;">Оберіть скачаний з Prom.ua файл <b>.csv</b> — усі товари, ціни, категорії та фото завантажаться на сайт автоматично.</p>
+      <input type="file" id="csvFile" accept=".csv">
+      <button id="csvBtn" class="btn-green" onclick="importPromCSV()">Завантажити базу з файлу Prom.ua</button>
+      <div id="csvStatus" style="margin-top:10px;font-size:14px;font-weight:600;color:#16a34a;"></div>
+    </div>
+
     <div class="card">
-      <h1 id="formTitle">Додати новий товар</h1>
+      <h1 id="formTitle">Додати один товар вручну</h1>
       <input type="hidden" id="editId">
       <label>Категорія</label>
-      <select id="pCat">
-        <option value="Тенти захисні">Тенти захисні</option>
-        <option value="Собачки в авто">Собачки в авто</option>
-      </select>
+      <input type="text" id="pCat" list="catOptions" placeholder="Оберіть зі списку або впишіть нову">
+      <datalist id="catOptions">
+        <option value="Тенти захисні">
+        <option value="Собачки в авто">
+        <option value="Шкіряні вироби">
+        <option value="Автобагажники та кріплення">
+        <option value="Автоаксесуари">
+      </datalist>
       <label>Назва товару</label>
       <input type="text" id="pTitle" placeholder="Наприклад: Тент автомобільний захисний">
       <label>Ціна (грн)</label>
       <input type="number" id="pPrice" placeholder="1250">
       <label>Опис та характеристики</label>
       <textarea id="pDesc" rows="3" placeholder="Розмір, матеріал, колір..."></textarea>
-      <label>Фотографії товару (можна вибрати декілька з телефону чи ПК)</label>
+      <label>Фотографії товару</label>
       <input type="file" id="pFiles" accept="image/*" multiple>
       <input type="hidden" id="pExistingImgs">
       <label>Посилання на Prom.ua (необов'язково)</label>
-      <input type="text" id="pProm" placeholder="https://prom.ua...">
+      <input type="text" id="pProm" placeholder="https://...">
       <button id="saveBtn" onclick="saveProduct()">Зберегти товар</button>
       <button id="cancelBtn" onclick="resetForm()" style="display:none;background:#64748b;margin-left:8px;">Скасувати</button>
     </div>
@@ -61,9 +74,8 @@
   </div>
 </div>
 <div id="toast" class="toast"></div>
-
 <script>
-  const SB_URL = 'https://cvjlaksjjsriicsxbwyg.supabase.co';
+  const SB_URL = 'https://' + 'cvjlaksjjsriicsxbwyg' + '.supabase.co';
   const SB_KEY = 'sb_publishable_y5tl3qmiHTmck6H7JaJ4Fg_vZpNXoy-';
   const HEADERS = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
   let allProducts = [];
@@ -73,7 +85,7 @@
     t.style.background = isErr ? '#dc2626' : '#16a34a';
     t.textContent = msg;
     t.style.display = 'block';
-    setTimeout(() => t.style.display = 'none', 3500);
+    setTimeout(() => t.style.display = 'none', 4000);
   }
 
   function checkPass() {
@@ -93,12 +105,108 @@
 
   if (sessionStorage.getItem('st_admin') === '1') openAdmin();
 
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = '', inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i + 1];
+      if (ch === '"' && inQuotes && next === '"') { cell += '"'; i++; }
+      else if (ch === '"') { inQuotes = !inQuotes; }
+      else if (ch === ',' && !inQuotes) { row.push(cell); cell = ''; }
+      else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+        if (ch === '\r') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else { cell += ch; }
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  function mapPromCategory(raw) {
+    const s = (raw || '').toLowerCase();
+    if (s.includes('тент')) return 'Тенти захисні';
+    if (s.includes('собач')) return 'Собачки в авто';
+    if (s.includes('брелок') || s.includes('кожан') || s.includes('шкір') || s.includes('кошел') || s.includes('гаман')) return 'Шкіряні вироби';
+    if (s.includes('багажник') || s.includes('вело')) return 'Автобагажники та кріплення';
+    return raw ? raw.trim() : 'Автоаксесуари';
+  }
+
+  function cleanHtml(html) {
+    const div = document.createElement('div');
+    div.innerHTML = (html || '').replace(/<img[^>]*>/gi, '').replace(/<iframe[^>]*>.*?<\/iframe>/gi, '');
+    return div.textContent.replace(/\s+/g, ' ').trim().slice(0, 700);
+  }
+
+  async function importPromCSV() {
+    const file = document.getElementById('csvFile').files;
+    if (!file) return notify('Спочатку виберіть CSV-файл', true);
+
+    const btn = document.getElementById('csvBtn');
+    const st = document.getElementById('csvStatus');
+    btn.disabled = true;
+    st.textContent = 'Читання файлу...';
+
+    try {
+      const text = await file.text();
+      const rows = parseCSV(text);
+      const head = rows;
+      const idx = name => head.findIndex(h => h.trim() === name);
+
+      const iTitleUa = idx('Назва_позиції_укр');
+      const iTitleRu = idx('Назва_позиції');
+      const iPrice = idx('Ціна');
+      const iDescUa = idx('Опис_укр');
+      const iDescRu = idx('Опис');
+      const iImgs = idx('Посилання_зображення');
+      const iCat = idx('Назва_групи');
+      const iUrl = idx('Продукт_на_сайті');
+
+      const items = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || r.length < 10) continue;
+        const title = (r[iTitleUa] || r[iTitleRu] || '').trim();
+        const price = parseFloat((r[iPrice] || '0').replace(',', '.')) || 0;
+        const images = (r[iImgs] || '').trim();
+        if (!title || !price || !images) continue;
+
+        items.push({
+          category: mapPromCategory(r[iCat]),
+          title: title,
+          price: price,
+          description: cleanHtml(r[iDescUa] || r[iDescRu]),
+          images: images,
+          prom_url: (r[iUrl] || '').trim()
+        });
+      }
+
+      st.textContent = `Знайдено ${items.length} товарів. Завантаження в базу...`;
+      for (let i = 0; i < items.length; i += 50) {
+        const chunk = items.slice(i, i + 50);
+        const res = await fetch(`${SB_URL}/rest/v1/products`, {
+          method: 'POST',
+          headers: HEADERS,
+          body: JSON.stringify(chunk)
+        });
+        if (!res.ok) throw new Error();
+        st.textContent = `Завантажено ${Math.min(i + 50, items.length)} з ${items.length}...`;
+      }
+
+      st.textContent = `✅ Готово! Додано ${items.length} товарів на сайт.`;
+      notify(`Завантажено ${items.length} товарів!`);
+      loadList();
+    } catch (e) {
+      st.textContent = '❌ Помилка при читанні або завантаженні файлу.';
+      notify('Помилка імпорту CSV', true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
   async function loadList() {
-    const res = await fetch(`${SB_URL}/rest/v1/products?select=*&order=id.desc`, { headers: HEADERS });
+    const res = await fetch(`${SB_URL}/rest/v1/products?select=id,category,title,price,images&order=id.desc&limit=100`, { headers: HEADERS });
     allProducts = await res.json();
-    document.getElementById('count').textContent = allProducts.length;
+    document.getElementById('count').textContent = allProducts.length + (allProducts.length === 100 ? '+' : '');
     document.getElementById('list').innerHTML = allProducts.map(p => {
-      const img = (p.images || '').split(',')[0] || '';
+      const img = (p.images || '').split(',') || '';
       return `<div class="item">
         <img src="${img}" onerror="this.style.visibility='hidden'">
         <div class="item-info">
@@ -128,6 +236,7 @@
   async function saveProduct() {
     const title = document.getElementById('pTitle').value.trim();
     const price = Number(document.getElementById('pPrice').value);
+    const category = document.getElementById('pCat').value.trim() || 'Автоаксесуари';
     if (!title || !price) return notify('Вкажіть назву та ціну товару', true);
 
     const btn = document.getElementById('saveBtn');
@@ -143,7 +252,7 @@
       }
 
       const body = {
-        category: document.getElementById('pCat').value,
+        category,
         title,
         price,
         description: document.getElementById('pDesc').value.trim(),
@@ -162,15 +271,17 @@
       resetForm();
       loadList();
     } catch (e) {
-      notify('Помилка збереження. Перевірте SQL в Supabase.', true);
+      notify('Помилка збереження', true);
     } finally {
       btn.disabled = false;
       btn.textContent = 'Зберегти товар';
     }
   }
 
-  function editItem(id) {
-    const p = allProducts.find(x => x.id === id);
+  async function editItem(id) {
+    const res = await fetch(`${SB_URL}/rest/v1/products?id=eq.${id}&select=*`, { headers: HEADERS });
+    const rows = await res.json();
+    const p = rows;
     if (!p) return;
     document.getElementById('editId').value = p.id;
     document.getElementById('pCat').value = p.category;
@@ -186,13 +297,14 @@
 
   function resetForm() {
     document.getElementById('editId').value = '';
+    document.getElementById('pCat').value = '';
     document.getElementById('pTitle').value = '';
     document.getElementById('pPrice').value = '';
     document.getElementById('pDesc').value = '';
     document.getElementById('pFiles').value = '';
     document.getElementById('pExistingImgs').value = '';
     document.getElementById('pProm').value = '';
-    document.getElementById('formTitle').textContent = 'Додати новий товар';
+    document.getElementById('formTitle').textContent = 'Додати один товар вручну';
     document.getElementById('cancelBtn').style.display = 'none';
   }
 
