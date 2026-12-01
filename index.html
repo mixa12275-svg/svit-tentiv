@@ -137,8 +137,8 @@
   </div>
 
   <footer>© 2026 Світ Тентів — Інтернет-магазин тентів та автоаксесуарів</footer>
-  <script>
-    const SHEET_ID = '10DOZjsNJOFYXEJqkL0Fre9dV6Nw0l9fhGbo3b9cCsak';
+    <script>
+    const SHEET_ID = '10DOZjsNJOFYXEJqkL0Fre9dV6Nw0IBfhGbo3b9cCsak';
     const CSV_URL = 'https://google.com' + SHEET_ID + '/gviz/tq?tqx=out:csv';
     const FALLBACK_IMG = 'https://unsplash.com';
 
@@ -171,16 +171,16 @@
         const res = await fetch(CSV_URL);
         const text = await res.text();
         const rows = parseCSV(text);
-        products = rows.slice(1).filter(r => r[2]).map((r, idx) => {
-          const imgs = (r[5] || '').split(',').map(s => s.trim()).filter(s => s.startsWith('http') && s.length > 22);
+        products = rows.slice(1).filter(r => r.at(2)).map((r, idx) => {
+          const imgs = (r.at(5) || '').split(',').map(s => s.trim()).filter(s => s.startsWith('http') && s.length > 22);
           return {
-            id: r[0] || String(idx + 1),
-            category: (r[1] || 'Інше').trim(),
-            title: r[2],
-            price: Number(String(r[3]).replace(/\D/g, '')) || 0,
-            description: r[4] || '',
+            id: r.at(0) || String(idx + 1),
+            category: (r.at(1) || 'Інше').trim(),
+            title: r.at(2),
+            price: Number(String(r.at(3)).replace(/\D/g, '')) || 0,
+            description: r.at(4) || '',
             images: imgs.length ? imgs : [FALLBACK_IMG],
-            prom_url: (r[6] || '').trim()
+            prom_url: (r.at(6) || '').trim()
           };
         });
         render();
@@ -212,7 +212,7 @@
 
       box.innerHTML = list.map(p => `
         <div class="card">
-          <img src="${p.images[0]}" class="card-img" onclick="openProduct('${p.id}')" onerror="this.src='${FALLBACK_IMG}'">
+          <img src="${p.images.at(0)}" class="card-img" onclick="openProduct('${p.id}')" onerror="this.src='${FALLBACK_IMG}'">
           <div class="card-body">
             <span class="cat-badge">${p.category}</span>
             <div class="card-title" onclick="openProduct('${p.id}')">${p.title}</div>
@@ -232,7 +232,7 @@
       if (!p) return;
       document.getElementById('productContent').innerHTML = `
         <button class="close" onclick="closeModals()">×</button>
-        <img src="${p.images[0]}" id="mainPhoto" class="gallery-main" onerror="this.src='${FALLBACK_IMG}'">
+        <img src="${p.images.at(0)}" id="mainPhoto" class="gallery-main" onerror="this.src='${FALLBACK_IMG}'">
         ${p.images.length > 1 ? `<div class="thumbs">${p.images.map((src, i) => `<img src="${src}" class="${i===0?'active':''}" onclick="document.getElementById('mainPhoto').src='${src}';document.querySelectorAll('.thumbs img').forEach(el=>el.classList.remove('active'));this.classList.add('active');">`).join('')}</div>` : ''}
         <span class="cat-badge">${p.category}</span>
         <h2 style="margin-bottom:8px;">${p.title}</h2>
