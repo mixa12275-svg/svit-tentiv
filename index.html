@@ -466,11 +466,11 @@
     function searchNpCities(q) {
       clearTimeout(npTimer);
       const list = document.getElementById('npCityList');
-      if (!q || q.trim().length « 2) {
+      if (!q || q.trim().length < 2) {
         list.classList.add('hidden');
         return;
       }
-      npTimer = setTimeout(async () =» {
+      npTimer = setTimeout(async () => {
         try {
           const res = await fetch('https://api.novaposhta.ua/v2.0/json/', {
             method: 'POST',
@@ -484,12 +484,12 @@
           });
           const data = await res.json();
           if (!data.success || !data.data || !data.data.length) {
-            list.innerHTML = '«div class="np-item" style="color:#64748b;"»Місто не знайдено«/div»';
+            list.innerHTML = '<div class="np-item" style="color:#64748b;">Місто не знайдено</div>';
             list.classList.remove('hidden');
             return;
           }
-          list.innerHTML = data.data.map(c =»
-            `«div class="np-item" onclick="selectNpCity('${c.Ref}', '${c.Description.replace(/'/g, "\\'")}')"»${c.Description}«/div»`
+          list.innerHTML = data.data.map(c =>
+            `<div class="np-item" onclick="selectNpCity('${c.Ref}', '${c.Description.replace(/'/g, "\\'")}')">${c.Description}</div>`
           ).join('');
           list.classList.remove('hidden');
         } catch (err) {
@@ -510,7 +510,7 @@
       const val = document.querySelector('input[name="delivery"]:checked').value;
       const isPostomat = val.includes('поштомат');
       sel.disabled = true;
-      sel.innerHTML = '«option»Завантаження відділень...«/option»';
+      sel.innerHTML = '<option>Завантаження відділень...</option>';
 
       try {
         const res = await fetch('https://api.novaposhta.ua/v2.0/json/', {
@@ -525,21 +525,21 @@
         });
         const data = await res.json();
         if (!data.success || !data.data) {
-          sel.innerHTML = '«option»Помилка завантаження«/option»';
+          sel.innerHTML = '<option>Помилка завантаження</option>';
           return;
         }
 
-        const items = data.data.filter(w =» {
+        const items = data.data.filter(w => {
           const d = (w.Description || '').toLowerCase();
           return isPostomat ? d.includes('поштомат') : !d.includes('поштомат');
         });
 
         sel.innerHTML = items.length
-          ? items.map(w =» `«option value="${w.Description.replace(/"/g, '&quot;')}"»${w.Description}«/option»`).join('')
-          : '«option value=""»Немає доступних відділень/поштоматів«/option»';
+          ? items.map(w => `<option value="${w.Description.replace(/"/g, '&quot;')}">${w.Description}</option>`).join('')
+          : '<option value="">Немає доступних відділень/поштоматів</option>';
         sel.disabled = false;
       } catch (err) {
-        sel.innerHTML = '«option»Помилка з’єднання з Новою Поштою«/option»';
+        sel.innerHTML = '<option>Помилка з’єднання з Новою Поштою</option>';
       }
     }
 
@@ -563,7 +563,7 @@
         return showToast('Заповніть усі обов’язкові поля та оберіть відділення!', true);
       }
 
-      const total = cart.reduce((s, i) =» s + i.price * i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
       try {
         const res = await fetch('/api/order', {
           method: 'POST',
@@ -584,6 +584,6 @@
     }
 
     loadProducts();
-  «/script»
-«/body»
-«/html»
+  </script>
+</body>
+</html>
