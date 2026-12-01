@@ -1,10 +1,10 @@
-<!DOCTYPE html2.  	• >
-<html lang="uk"2.  	• >
-<head2.  	• >
-  <meta charset="UTF-8"2.  	• >
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"2.  	• >
-  <title2.  	• >Адмін-панель — Світ Тентів</title2.  	• >
-  <style2.  	• >
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Адмін-панель — Світ Тентів</title>
+  <style>
     body { font-family: system-ui, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #0f172a; }
     .wrap { max-width: 960px; margin: 0 auto; }
     .card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 20px; }
@@ -21,64 +21,64 @@
     .item img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; background: #e2e8f0; }
     .item-info { flex: 1; }
     .toast { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff; padding: 14px 20px; border-radius: 10px; display: none; z-index: 999; font-weight: 500; }
-  </style2.  	• >
-</head2.  	• >
-<body2.  	• >
-  <div class="wrap"2.  	• >
-    <div id="loginBox" class="card"2.  	• >
-      <h12.  	• >Вхід в панель керування <Світ Тентів2.  	• ></h12.  	• >
-      <label2.  	• >Пароль</label2.  	• >
-      <input type="password" id="passInput" placeholder="Введіть пароль" onkeyup="if(event.key==='Enter') checkPass()"2.  	• >
-      <button onclick="checkPass()"2.  	• >Увійти</button2.  	• >
-    </div2.  	• >
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="loginBox" class="card">
+      <h1>Вхід в панель керування <Світ Тентів></h1>
+      <label>Пароль</label>
+      <input type="password" id="passInput" placeholder="Введіть пароль" onkeyup="if(event.key==='Enter') checkPass()">
+      <button onclick="checkPass()">Увійти</button>
+    </div>
 
-    <div id="adminApp" style="display:none;"2.  	• >
-      <div class="card" style="border: 2px dashed #16a34a;"2.  	• >
-        <h22.  	• >📥 Імпорт та експорт товарів (CSV)</h22.  	• >
-        <p style="font-size:14px; color:#475569; margin:0 0 10px;"2.  	• >Оберіть файл .csv з Prom.ua для завантаження або вивантажте поточну базу товарів у один клік.</p2.  	• >
-        <input type="file" id="csvFile" accept=".csv"2.  	• >
-        <div style="display:flex; gap:10px; flex-wrap:wrap;"2.  	• >
-          <button id="csvBtn" class="btn-green" onclick="importPromCSV()"2.  	• >Завантажити базу з файлу Prom.ua</button2.  	• >
-          <button id="exportBtn" class="btn-dark" onclick="exportToCSV()"2.  	• >📤 Експортувати базу в CSV</button2.  	• >
-        </div2.  	• >
-        <div id="csvStatus" style="margin-top:10px; font-size:14px; font-weight:600; color:#16a34a;"2.  	• ></div2.  	• >
-      </div2.  	• >
-      <div class="card"2.  	• >
-        <h2 id="formTitle"2.  	• >Додати один товар вручну</h22.  	• >
-        <input type="hidden" id="editId"2.  	• >
-        <label2.  	• >Категорія</label2.  	• >
-        <input type="text" id="pCat" list="catOptions" placeholder="Оберіть зі списку або впишіть нову"2.  	• >
-        <datalist id="catOptions"2.  	• >
-          <option value="Тенти захисні"2.  	• >
-          <option value="Собачки в авто"2.  	• >
-          <option value="Брелоки"2.  	• >
-          <option value="Шкіряні вироби"2.  	• >
-          <option value="Автоаксесуари"2.  	• >
-        </datalist2.  	• >
-        <label2.  	• >Назва товару</label2.  	• >
-        <input type="text" id="pTitle" placeholder="Наприклад: Тент автомобільний захисний"2.  	• >
-        <label2.  	• >Ціна (грн)</label2.  	• >
-        <input type="number" id="pPrice" placeholder="1250"2.  	• >
-        <label2.  	• >Опис та характеристики</label2.  	• >
-        <textarea id="pDesc" rows="3" placeholder="Розмір, матеріал, колір..."2.  	• ></textarea2.  	• >
-        <label2.  	• >Фотографії товару</label2.  	• >
-        <input type="file" id="pFiles" accept="image/*" multiple2.  	• >
-        <input type="hidden" id="pExistingImgs"2.  	• >
-        <label2.  	• >Посилання на Prom.ua (необов'язково)</label2.  	• >
-        <input type="text" id="pProm" placeholder="https://..."2.  	• >
-        <button id="saveBtn" onclick="saveProduct()"2.  	• >Зберегти товар</button2.  	• >
-        <button id="cancelBtn" onclick="resetForm()" style="display:none; background:#64748b; margin-left:8px;"2.  	• >Скасувати</button2.  	• >
-      </div2.  	• >
+    <div id="adminApp" style="display:none;">
+      <div class="card" style="border: 2px dashed #16a34a;">
+        <h2>📥 Імпорт та експорт товарів (CSV)</h2>
+        <p style="font-size:14px; color:#475569; margin:0 0 10px;">Оберіть файл .csv з Prom.ua для завантаження або вивантажте поточну базу товарів у один клік.</p>
+        <input type="file" id="csvFile" accept=".csv">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="csvBtn" class="btn-green" onclick="importPromCSV()">Завантажити базу з файлу Prom.ua</button>
+          <button id="exportBtn" class="btn-dark" onclick="exportToCSV()">📤 Експортувати базу в CSV</button>
+        </div>
+        <div id="csvStatus" style="margin-top:10px; font-size:14px; font-weight:600; color:#16a34a;"></div>
+      </div>
+      <div class="card">
+        <h2 id="formTitle">Додати один товар вручну</h2>
+        <input type="hidden" id="editId">
+        <label>Категорія</label>
+        <input type="text" id="pCat" list="catOptions" placeholder="Оберіть зі списку або впишіть нову">
+        <datalist id="catOptions">
+          <option value="Тенти захисні">
+          <option value="Собачки в авто">
+          <option value="Брелоки">
+          <option value="Шкіряні вироби">
+          <option value="Автоаксесуари">
+        </datalist>
+        <label>Назва товару</label>
+        <input type="text" id="pTitle" placeholder="Наприклад: Тент автомобільний захисний">
+        <label>Ціна (грн)</label>
+        <input type="number" id="pPrice" placeholder="1250">
+        <label>Опис та характеристики</label>
+        <textarea id="pDesc" rows="3" placeholder="Розмір, матеріал, колір..."></textarea>
+        <label>Фотографії товару</label>
+        <input type="file" id="pFiles" accept="image/*" multiple>
+        <input type="hidden" id="pExistingImgs">
+        <label>Посилання на Prom.ua (необов'язково)</label>
+        <input type="text" id="pProm" placeholder="https://...">
+        <button id="saveBtn" onclick="saveProduct()">Зберегти товар</button>
+        <button id="cancelBtn" onclick="resetForm()" style="display:none; background:#64748b; margin-left:8px;">Скасувати</button>
+      </div>
 
-      <div class="card"2.  	• >
-        <h22.  	• >Список товарів на сайті (<span id="count"2.  	• >0</span2.  	• >)</h22.  	• >
-        <div id="list"2.  	• >Завантаження...</div2.  	• >
-      </div2.  	• >
-    </div2.  	• >
-  </div2.  	• >
-  <div id="toast" class="toast"2.  	• ></div2.  	• >
+      <div class="card">
+        <h2>Список товарів на сайті (<span id="count">0</span>)</h2>
+        <div id="list">Завантаження...</div>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
 
-  <script2.  	• >
+  <script>
     const SB_URL = 'https://' + 'cvjlaksjjsriicsxbwyg' + '.supabase.co';
     const SB_KEY = 'sb_publishable_y5tl3qmiHTmck6H7JaJ4Fg_vZpNXoy-';
     const HEADERS = { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
@@ -89,7 +89,7 @@
       t.style.background = isErr ? '#dc2626' : '#16a34a';
       t.textContent = msg;
       t.style.display = 'block';
-      setTimeout(() =2.  	• > t.style.display = 'none', 4000);
+      setTimeout(() => t.style.display = 'none', 4000);
     }
 
     function checkPass() {
@@ -107,7 +107,7 @@
     if (sessionStorage.getItem('st_admin') === '1') openAdmin();
     function parseCSV(text) {
       const firstLine = text.split(/\r?\n/)[0] || '';
-      const sep = (firstLine.split(';').length 2.  	• > firstLine.split(',').length) ? ';' : ',';
+      const sep = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
       const rows = []; let row = []; let cell = ''; let inQuotes = false;
       for (let i = 0; i < text.length; i++) {
         const ch = text[i], next = text[i + 1];
@@ -134,7 +134,7 @@
 
     function cleanHtml(html) {
       const div = document.createElement('div');
-      div.innerHTML = (html || '').replace(/<style[\s\S]*?<\/style2.  	• >/gi, '').replace(/<iframe[\s\S]*?<\/iframe2.  	• >/gi, '');
+      div.innerHTML = (html || '').replace(/<style[\s\S]*?<\/style>/gi, '').replace(/<iframe[\s\S]*?<\/iframe>/gi, '');
       return div.textContent.replace(/\s+/g, ' ').trim().slice(0, 1200);
     }
 
@@ -152,8 +152,8 @@
           text = new TextDecoder('windows-1251').decode(buf);
         }
         const rows = parseCSV(text);
-        const head = (rows[0] || []).map(h =2.  	• > h.replace(/^\uFEFF/, '').trim());
-        const idx = name =2.  	• > head.findIndex(h =2.  	• > h.toLowerCase() === name.toLowerCase());
+        const head = (rows[0] || []).map(h => h.replace(/^\uFEFF/, '').trim());
+        const idx = name => head.findIndex(h => h.toLowerCase() === name.toLowerCase());
 
         const iTitleUkr = idx('Назва_позиції_укр'), iTitleRu = idx('Назва_позиції');
         const iPrice = idx('Ціна'), iDescUkr = idx('Опис_укр'), iDescRu = idx('Опис');
@@ -203,9 +203,9 @@
         const data = await res.json();
         if (!data.length) return notify('База порожня, нічого експортувати', true);
 
-        const esc = v =2.  	• > `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
         const header = ['id', 'category', 'title', 'price', 'description', 'images', 'prom_url'].join(';');
-        const lines = data.map(p =2.  	• > [p.id, p.category, p.title, p.price, p.description, p.images, p.prom_url].map(esc).join(';'));
+        const lines = data.map(p => [p.id, p.category, p.title, p.price, p.description, p.images, p.prom_url].map(esc).join(';'));
         const csvContent = '\uFEFF' + [header, ...lines].join('\r\n');
 
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -223,14 +223,14 @@
       const res = await fetch(`${SB_URL}/rest/v1/products?select=id,category,title,price,images&order=id.desc&limit=200`, { headers: HEADERS });
       allProducts = await res.json();
       document.getElementById('count').textContent = allProducts.length + (allProducts.length === 200 ? '+' : '');
-      document.getElementById('list').innerHTML = allProducts.map(p =2.  	• > {
+      document.getElementById('list').innerHTML = allProducts.map(p => {
         const img = (p.images || '').split(',')[0] || '';
-        return `<div class="item"2.  	• >
-          <img src="${img}" onerror="this.style.visibility='hidden'"2.  	• >
-          <div class="item-info"2.  	• ><strong2.  	• >${p.title}</strong2.  	• ><br2.  	• ><small2.  	• >${p.category} • <b2.  	• >${p.price} грн</b2.  	• ></small2.  	• ></div2.  	• >
-          <button class="btn-edit" onclick="editItem(${p.id})"2.  	• >Змінити</button2.  	• >
-          <button class="btn-del" onclick="delItem(${p.id})"2.  	• >Видалити</button2.  	• >
-        </div2.  	• >`;
+        return `<div class="item">
+          <img src="${img}" onerror="this.style.visibility='hidden'">
+          <div class="item-info"><strong>${p.title}</strong><br><small>${p.category} • <b>${p.price} грн</b></small></div>
+          <button class="btn-edit" onclick="editItem(${p.id})">Змінити</button>
+          <button class="btn-del" onclick="delItem(${p.id})">Видалити</button>
+        </div>`;
       }).join('') || 'Товарів поки немає';
     }
 
@@ -257,7 +257,7 @@
       try {
         const files = document.getElementById('pFiles').files;
         let imgs = document.getElementById('pExistingImgs').value;
-        if (files.length 2.  	• > 0) {
+        if (files.length > 0) {
           const uploaded = await uploadFiles(files);
           if (uploaded.length) imgs = uploaded.join(',');
         }
@@ -289,7 +289,7 @@
     }
 
     function resetForm() {
-      ['editId', 'pCat', 'pTitle', 'pPrice', 'pDesc', 'pFiles', 'pExistingImgs', 'pProm'].forEach(id =2.  	• > document.getElementById(id).value = '');
+      ['editId', 'pCat', 'pTitle', 'pPrice', 'pDesc', 'pFiles', 'pExistingImgs', 'pProm'].forEach(id => document.getElementById(id).value = '');
       document.getElementById('formTitle').textContent = 'Додати один товар вручну';
       document.getElementById('cancelBtn').style.display = 'none';
     }
@@ -299,6 +299,6 @@
       await fetch(`${SB_URL}/rest/v1/products?id=eq.${id}`, { method: 'DELETE', headers: HEADERS });
       notify('Товар видалено'); loadList();
     }
-  </script2.  	• >
-</body2.  	• >
-</html2.  	• >
+  </script>
+</body>
+</html>
