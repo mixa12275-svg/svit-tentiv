@@ -92,12 +92,20 @@
       setTimeout(() => t.style.display = 'none', 4000);
     }
 
-    function checkPass() {
-      if (document.getElementById('passInput').value === 'J1609') {
-        sessionStorage.setItem('st_admin', '1');
-        openAdmin();
-      } else { notify('Невірний пароль', true); }
+     async function checkPass() {
+    const password = document.getElementById('passInput').value;
+    const r = await fetch('/api/admin-auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password })
+    });
+    if (r.ok) {
+      sessionStorage.setItem('st_admin', '1');
+      openAdmin();
+    } else {
+      notify('Невірний пароль', true);
     }
+  }
 
     function openAdmin() {
       document.getElementById('loginBox').style.display = 'none';
